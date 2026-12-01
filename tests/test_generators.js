@@ -1,5 +1,5 @@
 /* Node test: every generator must accept its own answer, reject junk, and never leak the answer in a hint. */
-const AQ = require('../js/engine.js'); require('../js/graph.js'); require('../js/gens1.js'); require('../js/gens2.js');
+const AQ = require('../js/engine.js'); require('../js/graph.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/gens3.js');
 const N = +process.env.N || 300;
 let fails = 0, total = 0;
 const seen = {}; const fail = (id, msg) => { fails++; seen[id] = (seen[id] || 0) + 1; if (seen[id] <= 2) console.log('FAIL', id, msg); };

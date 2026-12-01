@@ -1,9 +1,10 @@
-/* Node test: no generated problem, lesson example or flashcard reuses a practice-test problem.
+/* Node test: no generated problem, lesson example, flashcard or final-exam page text reuses a practice-test or
+   final-review problem.
    practice_test_fingerprints.json holds only SHA-256 hashes of each test problem's numbers and variables (tagged
    with the section it belongs to), so the test problems themselves are not stored in this repo.
    Run: N=2000 node tests/test_no_test_problems.js */
 const crypto = require('crypto'), { candidates } = require('./fingerprint.js');
-const AQ = require('../js/engine.js'); require('../js/graph.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/content.js'); require('../js/cards.js');
+const AQ = require('../js/engine.js'); require('../js/graph.js'); require('../js/gens1.js'); require('../js/gens2.js'); require('../js/gens3.js'); require('../js/content.js'); require('../js/cards.js');
 const FP = require('./practice_test_fingerprints.json');
 const N = +process.env.N || 2000;
 const hash = (tid, seq) => crypto.createHash('sha256').update(tid + '|' + seq.join(',')).digest('hex');
@@ -38,5 +39,15 @@ for (const tid of topics) {
   walk(t.learn); walk(t.cheat); walk(AQ.cards[tid] || []);
   for (const s of text) { checked++; const h = hits(tid, s); if (h.length) { fails++; console.log('FAIL lesson/card in', tid, 'matches a practice-test problem:', s.slice(0, 90)); } }
 }
+// 3. the final exam page (skill names and the formula sheet) and the chapter 5 prep map name skills only
+{
+  const text = [];
+  const walk = o => { if (typeof o === 'string') text.push(o); else if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.values(o).forEach(walk); };
+  walk(AQ.final); AQ.chapters.forEach(c => walk(c.testMap));
+  const tids = [...new Set(FP.map(f => f.topic))];
+  for (const s of text) { checked++; for (const tid of tids) if (hits(tid, s).length) { fails++; console.log('FAIL final-exam text matches a review problem:', s.slice(0, 90)); } }
+}
+// 4. every generator runs behind the reserved-problem guard, so a review problem is regenerated even if it is reached
+for (const id of Object.keys(AQ.gens)) if (!AQ.gens[id].guarded) { fails++; console.log('FAIL generator without the reserved-problem guard:', id); }
 console.log(`${FP.length} practice-test fingerprints, ${checked} problems and lesson texts checked, ${fails} matches`);
 process.exit(fails ? 1 : 0);

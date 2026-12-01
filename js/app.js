@@ -9,7 +9,8 @@ if (window.top !== window.self) {            // refuse to run inside another sit
 }
 const AQ = window.AQ, { H, chapters, topicIndex, gens, widgets, pick, shuffle } = AQ;
 const DECK = AQ.cards || {};
-const CH_COLOR = { 1: 'var(--ch1)', 2: 'var(--ch2)', 3: 'var(--ch3)', 4: 'var(--ch4)' };
+const CH_COLOR = { 1: 'var(--ch1)', 2: 'var(--ch2)', 3: 'var(--ch3)', 4: 'var(--ch4)', 5: 'var(--ch5)' };
+const FINAL = AQ.final || { map: [], formulas: [] };
 const DAY = 864e5;
 
 /* ---------- tiny DOM helper ---------- */
@@ -43,7 +44,8 @@ function sanitize(o) {
     const t = o.topics && o.topics[id];
     if (t && typeof t === 'object') s.topics[id] = { tried: clampInt(t.tried, 0, 1e5), first: clampInt(t.first, 0, 1e5), miss: clampInt(t.miss, 0, 1e5), revisit: t.revisit === undefined ? Number(t.miss) > 0 : !!t.revisit, last: clampInt(t.last, 0, 1e13), read: t.read ? 1 : 0 };
   });
-  [1, 2, 3, 4].forEach(n => { if (o.boss && o.boss[n] !== undefined) s.boss[n] = clampInt(o.boss[n], 0, 100); });
+  chapters.forEach(({ n }) => { if (o.boss && o.boss[n] !== undefined) s.boss[n] = clampInt(o.boss[n], 0, 100); });
+  if (o.finalBest !== undefined) s.finalBest = clampInt(o.finalBest, 0, 100);
   if (o.cards && typeof o.cards === 'object') Object.keys(o.cards).forEach(id => { const c = o.cards[id]; if (CARD_BY_ID[id] && c && typeof c === 'object') s.cards[id] = { b: clampInt(c.b, 0, 6), d: clampInt(c.d, 0, 1e13) }; });
   if (Array.isArray(o.days)) s.days = o.days.filter(d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400);
   s.theme = o.theme === 'dark' || o.theme === 'light' ? o.theme : '';
@@ -132,7 +134,7 @@ function refreshSide() {
   const mbtn = el('button', { class: 'menubtn', type: 'button', 'aria-label': 'Open menu', 'aria-controls': 'side', 'aria-expanded': String(document.body.classList.contains('menu-open')), text: '☰' });
   mbtn.addEventListener('click', () => setMenu(true, mbtn));
   topEl.replaceChildren(el('div', { class: 'in' }, mbtn, brand(),
-    el('nav', { class: 'mainnav', 'aria-label': 'Main' }, navA('#/', 'Today', p.page === 'home'), chBtn, navA('#/review', 'Review', p.page === 'review', count(due)), navA('#/progress', 'Progress', p.page === 'progress')),
+    el('nav', { class: 'mainnav', 'aria-label': 'Main' }, navA('#/', 'Today', p.page === 'home'), chBtn, navA('#/review', 'Review', p.page === 'review', count(due)), navA('#/final', 'Final exam', p.page === 'final'), navA('#/progress', 'Progress', p.page === 'progress')),
     el('div', { class: 'topright' }, el('a', { class: 'count' + (due ? '' : ' zero') + ' mobile-due', href: '#/review', title: 'Flashcards due', text: due + ' due' }),
       streak ? el('span', { class: 'tpill', html: '<b>' + streak + '</b>-day streak' }) : null, xp(), themeBtn(), install())));
   const groups = chapters.map(c => el('section', { class: 'mch', style: '--c:' + CH_COLOR[c.n] },
@@ -141,7 +143,7 @@ function refreshSide() {
       el('li', null, el('a', { class: 'mq extra' + (p.ch === c.n && p.page === 'boss' ? ' on' : ''), href: '#/ch/' + c.n + '/boss', text: 'Chapter challenge' })),
       el('li', null, el('a', { class: 'mq extra' + (p.ch === c.n && p.page === 'cheat' ? ' on' : ''), href: '#/ch/' + c.n + '/cheat', text: 'Cheat sheet' })))));
   side.replaceChildren(
-    el('div', { class: 'mnav' }, navA('#/', 'Today', p.page === 'home'), navA('#/review', 'Review', p.page === 'review', count(due)), navA('#/progress', 'Progress', p.page === 'progress')),
+    el('div', { class: 'mnav' }, navA('#/', 'Today', p.page === 'home'), navA('#/review', 'Review', p.page === 'review', count(due)), navA('#/final', 'Final exam', p.page === 'final'), navA('#/progress', 'Progress', p.page === 'progress')),
     el('div', { class: 'mgrid' }, groups),
     el('div', { class: 'mfoot' }, el('span', { class: 'xpline' }, streak + '-day streak · ', el('b', { text: store.xp + ' XP' })), themeBtn(), install()));
 }
@@ -187,6 +189,7 @@ function renderBlock(b, ctx) {
     case 'tip': return el('div', { class: 'callout tip' }, el('span', { class: 'ttl', text: 'Tip' }), el('div', { html: H(b.h) }));
     case 'list': return el('ul', { html: b.items.map(i => '<li>' + H(i) + '</li>').join('') });
     case 'signchart': return el('figure', { class: 'signchart', html: signChart(b) + '<figcaption><span class="figno">Figure ' + num('fig') + '</span>' + H('~' + b.label + '~: ' + (b.note || '')) + '</figcaption>' });
+    case 'fig': return el('figure', { class: 'figplot', html: AQ.ineqPlot(b.ineqs, AQ.H(b.caption).replace(/<[^>]+>/g, '')) + '<figcaption><span class="figno">Figure ' + num('fig') + '</span>' + H(b.caption) + '</figcaption>' });
     case 'widget': {
       const host = el('div'), box = el('div', { class: 'widget' }, el('div', { class: 'wt' }, 'Lab ' + num('fig'), el('span', { text: b.title || 'Try it' })), host);
       if (widgets[b.id]) try { widgets[b.id](host); } catch (e) { host.textContent = 'This lab could not load.'; }
@@ -570,7 +573,7 @@ function tocRow(c, t) {
 }
 function pageHome() {
   document.title = 'Algebra Workbook · College algebra, one section at a time';
-  folio = { head: ['Algebra Workbook', 'College Algebra'], foot: ['A study companion', 'i', '4 chapters · 27 sections'] };
+  folio = { head: ['Algebra Workbook', 'College Algebra'], foot: ['A study companion', 'i', chapters.length + ' chapters · ' + SEC_ORDER.length + ' sections'] };
   const tid = suggestTopic(), ns = nextStepFor(tid), started = Object.keys(store.topics).length > 0 || Object.keys(store.cards).length > 0;
   const hero = el('section', { class: 'hero' },
     el('div', null, el('div', { class: 'kicker', text: 'College algebra' }), el('h1', { tabindex: '-1', html: 'The algebra <em>workbook.</em>' }),
@@ -585,7 +588,7 @@ function pageHome() {
         el('div', { class: 'tocmeta' }, el('span', { class: 'meter' }, 'Practice', el('span', { class: 'bar' }, b1), stars + '/' + max), el('span', { class: 'meter' }, 'Memory', el('span', { class: 'bar' }, b2), mem + '%'))));
   }));
   const sci = (n, c, title, text, tag) => el('div', { class: 'sci', style: '--c:' + c }, el('div', { class: 'n', text: n }), el('b', { text: title }), el('p', { text: text }), el('small', { text: tag }));
-  return el('div', null, hero, el('h2', { text: 'Contents' }), toc,
+  return el('div', null, hero, el('h2', { text: 'Contents' }), toc, finalBanner(),
     el('h2', { text: 'How to use this book' }),
     el('div', { class: 'science' },
       sci('1', 'var(--ch1)', 'Learn from examples', 'Each worked example reveals one step at a time. Predict the next step before you reveal it, then redo the whole problem on paper.', 'The worked-example effect'),
@@ -642,7 +645,7 @@ function pageChapter(n) {
     el('div', { class: 'toc tgrid' }, ch.topics.map(t => tocRow(ch, t))));
   const best = store.boss[n];
   root.append(el('div', { class: 'boss' }, el('div', null, el('b', { text: 'Chapter ' + n + ' review' }), el('span', { text: 'Ten mixed problems covering every section. ' + (best !== undefined ? 'Your best: ' + best + ' / 100.' : 'Score 70 or more for a bonus.') })), el('a', { class: 'btn hot', href: '#/ch/' + n + '/boss', text: 'Start the chapter review →' })));
-  root.append(el('h2', { text: 'Practice-test prep map' }), el('p', { class: 'note', text: 'Each row names the skill behind a Chapter ' + n + ' practice-test problem and points to the section that teaches it. No answers here.' }),
+  root.append(el('h2', { text: ch.testLabel || 'Practice-test prep map' }), el('p', { class: 'note', text: ch.testNote || 'Each row names the skill behind a Chapter ' + n + ' practice-test problem and points to the section that teaches it. No answers here.' }),
     el('div', { class: 'tablewrap' }, el('table', { class: 'map' }, el('thead', null, el('tr', null, el('th', { text: 'Problem' }), el('th', { text: 'Skill' }), el('th', { text: 'Section' }))), el('tbody', null, ch.testMap.map(([num, skill, tid]) => el('tr', null, el('td', { class: 'num', text: '#' + num }), el('td', { text: skill }), el('td', null, el('a', { href: '#/ch/' + n + '/' + tid, text: '§' + SEC_NO[tid] + ' ' + topicIndex[tid].title }))))))));
   root.append(el('p', { class: 'row', style: 'margin-top:22px' }, el('a', { class: 'btn', href: '#/ch/' + n + '/cheat', text: 'Chapter ' + n + ' cheat sheet' }), el('span', { class: 'note', text: 'Use its Quiz me mode to rewrite the rules from memory.' })));
   return root;
@@ -732,6 +735,63 @@ function pageProgress() {
   root.append(el('p', { class: 'pn' }, reset)); return root;
 }
 
+/* ---------- final exam ---------- */
+function finalBanner() {
+  const best = store.finalBest;
+  return el('div', { class: 'boss finalbanner' }, el('div', null, el('b', { text: 'Final exam prep' }), el('span', { text: 'Every skill on the final review, mapped to its section, plus the formula sheet and a 20-problem practice final. ' + (best !== undefined ? 'Your best: ' + best + ' / 100.' : '') })), el('a', { class: 'btn hot', href: '#/final', text: 'Open final exam prep →' }));
+}
+function finalItems() {
+  const bySkill = new Map(); FINAL.map.forEach(([num, , tid, gid]) => { if (!bySkill.has(gid)) bySkill.set(gid, { num, tid, gid }); });
+  return shuffle([...bySkill.values()]).slice(0, 20).sort((a, b) => a.num - b.num);
+}
+function runFinal(host) {
+  const items = finalItems();
+  runSet(host, items, {
+    label: 'Final practice', calculator: true, finish: (results, stage) => {
+      const total = results.reduce((sum, r) => sum + (!r || r.revealed ? 0 : r.firstTry ? 5 : 3), 0), prev = store.finalBest;
+      store.finalBest = Math.max(prev || 0, total); if (total >= 70) store.xp += 40; save();
+      const label = total >= 90 ? 'Ready for the final' : total >= 70 ? 'Strong showing' : total >= 50 ? 'Getting there' : 'Keep reviewing';
+      stage.replaceChildren(el('div', { class: 'result' },
+        el('div', { class: 'kicker', text: 'Practice final complete' }), el('div', { class: 'big', text: total + ' / 100' }), el('h2', { text: label }),
+        el('p', { class: 'sub', text: prev === undefined || total > prev ? 'New personal best!' + (total >= 70 ? ' +40 bonus XP.' : '') : 'Your best so far: ' + store.finalBest + ' / 100.' }),
+        revisitList(results),
+        el('div', { class: 'pactions' }, el('button', { class: 'btn hot', type: 'button', text: 'New practice final', onclick: () => { host.replaceChildren(); runFinal(host); } }), el('a', { class: 'btn', href: '#/final', text: 'Back to final exam prep' }))));
+    }
+  });
+}
+function pageFinal() {
+  document.title = 'Final exam prep · Algebra Workbook';
+  folio = { head: ['Final exam', 'Chapters 1–' + chapters.length], foot: ['Algebra Workbook', 'F', 'Final exam prep'] };
+  const root = el('div', { class: 'cheat finalpage' }), best = store.finalBest;
+  root.append(el('div', { class: 'kicker', text: 'Chapters 1–' + chapters.length }), el('h1', { tabindex: '-1', text: 'Final exam prep' }),
+    el('p', { class: 'sub', text: 'The final covers every chapter. Start with the practice final to see where you stand, then use the map to go back to the sections you missed.' }));
+  root.append(el('div', { class: 'boss' }, el('div', null, el('b', { text: 'Practice final' }), el('span', { text: '20 problems, one for each of 20 skills on the final review, in the order they appear there. First-try answers earn 5 points, later answers 3. ' + (best !== undefined ? 'Your best: ' + best + ' / 100.' : 'Score 70 or more for a bonus.') })), el('a', { class: 'btn hot', href: '#/final/practice', text: 'Start the practice final →' })));
+  // formula sheet, with a quiz mode like the chapter cheat sheets
+  const quiz = el('button', { class: 'btn', type: 'button', text: 'Quiz me (hide the formulas)' });
+  quiz.addEventListener('click', () => { const on = !root.classList.contains('quiz'); root.classList.toggle('quiz', on); root.querySelectorAll('li').forEach(li => li.classList.remove('shown')); quiz.textContent = on ? 'Show everything' : 'Quiz me (hide the formulas)'; });
+  root.addEventListener('click', e => { const li = e.target.closest('.sheet li'); if (li && root.classList.contains('quiz')) li.classList.add('shown'); });
+  root.append(el('h2', { text: 'Formula sheet' }), el('p', { class: 'note', text: 'The formulas for the final on one page. Hide them, write each one from memory, then tap to check.' }),
+    el('p', { class: 'row no-print' }, quiz, el('button', { class: 'btn', type: 'button', text: 'Print', onclick: () => window.print() })),
+    el('div', { class: 'sheet formulas' }, el('ul', null, ...FINAL.formulas.map(([name, f]) => el('li', null, el('b', { text: name }), el('span', { class: 'fx', html: H(f) }))))));
+  // prep map: skill → section, never the problem or its answer
+  root.append(el('h2', { text: 'Final-review prep map' }), el('p', { class: 'note', text: 'Each row names the skill behind a final-review problem and points to the section that teaches it. No problems or answers here.' }));
+  chapters.forEach(c => {
+    const rows = FINAL.map.filter(r => topicIndex[r[2]].ch === c.n);
+    if (!rows.length) return;
+    root.append(el('h3', { class: 'mapch', style: '--c:' + CH_COLOR[c.n], text: 'Chapter ' + c.n + ': ' + c.title }),
+      el('div', { class: 'tablewrap' }, el('table', { class: 'map' }, el('thead', null, el('tr', null, el('th', { text: 'Problem' }), el('th', { text: 'Skill' }), el('th', { text: 'Section' }))),
+        el('tbody', null, rows.map(([num, skill, tid]) => el('tr', null, el('td', { class: 'num', text: '#' + num }), el('td', { text: skill }), el('td', null, el('a', { href: '#/ch/' + c.n + '/' + tid, text: '§' + SEC_NO[tid] + ' ' + topicIndex[tid].title }))))))));
+  });
+  return root;
+}
+function pageFinalPractice() {
+  document.title = 'Practice final · Algebra Workbook';
+  folio = { head: ['Final exam', 'Practice final'], foot: ['Algebra Workbook', 'F', 'Practice final'] };
+  const root = el('div'), host = el('div');
+  root.append(el('div', { class: 'kicker', text: 'Final exam' }), el('h1', { tabindex: '-1', text: 'Practice final' }), el('p', { class: 'sub', text: 'Twenty problems from all five chapters, with no labels telling you the method. Use the calculator if you like, and save the hints for when you are truly stuck.' }), host);
+  runFinal(host); return root;
+}
+
 /* ---------- router ---------- */
 function frame(page) {     // place the page on a sheet of paper with a running head, footer and chapter tabs
   const f = folio, ch = f.ch;
@@ -746,7 +806,8 @@ function route() {
   let page; current = { page: 'home' }; folio = {};
   if (parts[0] === 'progress') { current = { page: 'progress' }; page = pageProgress(); }
   else if (parts[0] === 'review') { current = { page: 'review' }; page = parts[1] === 'cards' ? pageReviewCards() : parts[1] === 'mix' ? pageReviewMix() : pageReview(); }
-  else if (parts[0] === 'ch' && /^[1-4]$/.test(parts[1] || '')) {
+  else if (parts[0] === 'final') { current = { page: 'final' }; page = parts[1] === 'practice' ? pageFinalPractice() : pageFinal(); }
+  else if (parts[0] === 'ch' && /^\d$/.test(parts[1] || '') && chapters.some(c => c.n === +parts[1])) {
     const n = +parts[1];
     if (!parts[2]) { current = { page: 'chapter', ch: n }; page = pageChapter(n); }
     else if (parts[2] === 'boss') { current = { page: 'boss', ch: n }; page = pageBoss(n); }

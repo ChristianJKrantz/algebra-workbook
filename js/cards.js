@@ -196,6 +196,40 @@ AQ.cards = {
   ['Several logs on one side?', 'Condense them into one log first, then switch to exponential form.'],
   ['What must you check at the end?', 'Every log argument must be <b>positive</b>. Reject any answer that makes one zero or negative.'],
 ],
+/* ---------------- Chapter 5 ---------------- */
+'c5-linear': [
+  ['What is a solution of a system of two equations?', 'An ordered pair that makes <b>both</b> equations true. On a graph, the point where the lines cross.'],
+  ['The three possible outcomes for a system of two linear equations?', 'Lines cross once: <b>one solution</b>. Parallel lines: <b>no solution</b> (∅). Same line: <b>infinitely many</b>.'],
+  ['Consistent, inconsistent, dependent: what do they mean?', '<b>Consistent</b>: has at least one solution. <b>Inconsistent</b>: no solution. <b>Dependent</b>: the equations describe the same line.'],
+  ['When is substitution the easiest method?', 'When one equation is already solved for a variable, or a variable has coefficient 1 or -1.'],
+  ['The elimination method in one sentence?', 'Multiply one or both equations so one variable’s coefficients are <b>opposites</b>, then add the equations to cancel it.'],
+  ['Eliminating leaves a false statement like ~0 = 7~. What does it mean?', 'No solution. The lines are parallel and the solution set is ∅.'],
+  ['Eliminating leaves ~0 = 0~. What does it mean, and how do you write the answer?', 'Infinitely many solutions (same line). Solve one equation for ~x~ in terms of ~y~ and write ~(that expression, y)~.'],
+],
+'c5-apps': [
+  ['The 5 steps for a word problem with two unknowns?', '1. Read it. 2. Name both variables and say what they mean. 3. Write two equations. 4. Solve the system. 5. Answer the question and check it makes sense.'],
+  ['In a two-item purchase problem, what does each equation stand for?', 'One purchase: (number of item 1)·x + (number of item 2)·y = that purchase’s total.'],
+  ['What are the two equations in a mixture problem?', 'The <b>amounts</b> add up to the total, and the <b>pure part</b> (rate × amount) of each adds up to the pure part of the mix.'],
+  ['A problem says “set up the system.” What is the answer?', 'The two equations, with the variables defined. You don’t solve them.'],
+  ['In a price-per-pound blend, what is the value equation?', '(price 1)·x + (price 2)·y = (blend price)·(total pounds).'],
+],
+'c5-nonlinear': [
+  ['What makes a system nonlinear?', 'At least one equation is not linear: a parabola, a circle, ~xy = k~, and so on.'],
+  ['One equation is linear. Which method?', 'Substitution: solve the linear equation for a variable and substitute into the other one.'],
+  ['Both equations contain only ~x^2~ and ~y^2~ terms. Which method?', 'Elimination: treat ~x^2~ and ~y^2~ as the unknowns, then take ± square roots.'],
+  ['After finding the x-values, where do you find each y-value?', 'From an equation that gives <b>one</b> y for each x (usually the linear one). Then check every point in both equations.'],
+  ['How many times can a line meet a parabola or a circle?', '0, 1 or 2 times.'],
+  ['How many times can a parabola and a circle (or two circles) meet?', 'Up to 4 times.'],
+  ['The algebra gives nonreal (complex) solutions. What does the graph show?', 'The curves don’t meet there: there are no real intersection points.'],
+],
+'c5-ineq': [
+  ['When is the boundary line dashed, and when is it solid?', 'Dashed for < or > (the line isn’t included). Solid for ≤ or ≥ (it is).'],
+  ['How do you choose which side to shade?', 'Test a point not on the line, like ~(0, 0)~. If it makes the inequality true, shade its side; otherwise shade the other side.'],
+  ['Solved for y, which way do ~y >~ and ~y <~ shade?', '~y >~ (or ~≥~) shades <b>above</b> the line; ~y <~ (or ~≤~) shades <b>below</b>.'],
+  ['What happens when you divide an inequality by a negative number?', 'The inequality symbol flips direction.'],
+  ['What is the solution set of a system of inequalities?', 'The region where <b>all</b> the shadings overlap, including the parts of solid boundaries that touch it.'],
+  ['Is a point on a dashed boundary a solution?', 'No. A dashed line means the boundary is not included.'],
+],
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = AQ;
 })(typeof window !== 'undefined' ? window : globalThis);

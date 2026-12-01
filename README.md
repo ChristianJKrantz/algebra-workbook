@@ -8,7 +8,7 @@ Practice college algebra with lessons, graphs, flashcards and worked examples. O
 
 **An interactive college algebra workbook.** Lessons that teach the method, hints that never give the answer, and flashcards that make it stick.
 
-The burgundy-and-gold cover opens to today’s assignment. Inside, every page is a sheet of paper with a running head, numbered sections, worked examples, key-rule boxes and notes in the margin. Four chapters of college algebra, split into 27 short sections. Each section takes you through three steps: **learn** the idea from a short lesson, worked examples and interactive graph labs; **remember** it with spaced-repetition flashcards; then **use** it on endless, randomly generated practice problems. A wrong answer gets feedback about the specific mistake, and hints point to the next step of the method without ever giving the answer. Open **Review → Topics to retry** to return to a missed topic, even if you left the problem unfinished. A fresh first-try solve clears it from the list. The open-book icon identifies the installed workbook.
+The burgundy-and-gold cover opens to today’s assignment. Inside, every page is a sheet of paper with a running head, numbered sections, worked examples, key-rule boxes and notes in the margin. Five chapters of college algebra, split into 31 short sections. Each section takes you through three steps: **learn** the idea from a short lesson, worked examples and interactive graph labs; **remember** it with spaced-repetition flashcards; then **use** it on endless, randomly generated practice problems. A wrong answer gets feedback about the specific mistake, and hints point to the next step of the method without ever giving the answer. Open **Review → Topics to retry** to return to a missed topic, even if you left the problem unfinished. A fresh first-try solve clears it from the list. The open-book icon identifies the installed workbook.
 
 ### ▶ [Study here](https://christianjkrantz.github.io/algebra-workbook/)
 
@@ -28,8 +28,9 @@ On flashcards, expand **Write an answer before flipping** to compare your recall
 | **2 · Graphs & Functions** | Distance & midpoint · Equations of lines · What is a function? · Circles · Reading graphs · Piecewise functions · Symmetry · Function operations & composition |
 | **3 · Polynomial & Rational Functions** | Quadratic functions & max/min · Synthetic division & the Remainder Theorem · Factor Theorem & factoring · End behavior & polynomial graphs · Rational functions & asymptotes |
 | **4 · Exponential & Logarithmic Functions** | One-to-one functions & inverses · Exponential equations · Compound interest · Logarithms ↔ exponents · Properties of logs: expand & condense · Solving logarithmic equations |
+| **5 · Systems of Equations & Inequalities** | Solving linear systems · Word problems with two unknowns · Nonlinear systems · Systems of inequalities |
 
-That adds up to **54 worked examples**, **10 interactive graph labs**, **134 flashcards** and **55 problem generators** with endless variations.
+That adds up to **70 worked examples**, **12 interactive graph labs**, **159 flashcards** and **66 problem generators** with endless variations, plus a **final exam prep** page.
 
 ---
 
@@ -50,7 +51,7 @@ Each section reads like a textbook page: numbered key-rule boxes, worked example
 
 <img src="docs/lesson.jpg" alt="A worked example in the quadratic equations lesson" width="720">
 
-The **10 interactive labs** let you build intuition by playing:
+The **12 interactive labs** let you build intuition by playing:
 
 | Lab | Section |
 |---|---|
@@ -64,6 +65,8 @@ The **10 interactive labs** let you build intuition by playing:
 | **Inverse mirror:** a function and its inverse reflected across y = x | Inverses |
 | **Exp & log lab:** why bˣ and log_b(x) are mirror images | Logarithms ↔ exponents |
 | **Growth lab:** how much does compounding monthly vs. continuously really matter? | Compound interest |
+| **System lab:** move two lines and see one solution, no solution, or infinitely many | Solving linear systems |
+| **Inequality lab:** pick <, ≤, >, ≥ for two lines, watch the overlap shade, and test a point | Systems of inequalities |
 
 **Your turn.** Right after the worked examples, before the section summary, every lesson hands you one fresh problem of the same kind, with the same hints and feedback as practice. You try the method while it's new instead of just reading it, and **Try another one** gives you more.
 
@@ -73,7 +76,7 @@ The **10 interactive labs** let you build intuition by playing:
 </p>
 
 ### Remember: flashcards, Recall mode and section summaries
-**Flashcards.** Each section has its own deck (134 cards in all) of the facts and methods you need to know cold: formulas, rules, "what's the first step when…". Say your answer before you flip, then rate yourself honestly:
+**Flashcards.** Each section has its own deck (159 cards in all) of the facts and methods you need to know cold: formulas, rules, "what's the first step when…". Say your answer before you flip, then rate yourself honestly:
 
 | Rating | What happens |
 |---|---|
@@ -121,6 +124,15 @@ Each chapter page lists the skill behind every problem on that chapter's practic
 The practice problems are guaranteed never to reproduce a practice-test problem. [`tests/test_no_test_problems.js`](tests/test_no_test_problems.js) generates hundreds of thousands of problems and scans every lesson, example and flashcard to prove it. To keep the test problems themselves out of this public repo, it compares against SHA-256 fingerprints of them instead of the problems.
 
 <img src="docs/prep-map.jpg" alt="Practice-test prep map: problem numbers, the skill each one tests, and links to the sections" width="720">
+
+### Final exam prep
+The **Final exam** page in the menu bar gathers everything for the final:
+
+- **Practice final:** 20 problems, one for each of 20 different skills on the final review, in the order they appear there. First-try answers earn 5 points and later answers 3, and you get a list of sections worth another look.
+- **Formula sheet:** the formulas for the final on one page, with the same Quiz-me mode and print button as the cheat sheets.
+- **Final-review prep map:** the skill behind each of the review's 58 problems, grouped by chapter and linked to the section that teaches it. Like the chapter maps, it never shows a problem or its answer.
+
+Every practice problem is original. The review's problems are fingerprinted like the practice tests, and each generator also checks its own output against short hashes of them and makes a new problem if it ever lands on one.
 
 ### Cheat sheets with a Quiz-me mode
 Every chapter has a one-page cheat sheet of the rules, ready to print. **Quiz me** covers every line so you can write the rules from memory onto a notecard, then tap each one to check.
@@ -220,11 +232,11 @@ Opening `index.html` directly also works, but browsers only enable offline mode 
 ## Tests
 The `tests/` folder checks the math, the content, the interface, security and offline support:
 
-- **`test_generators.js`** (Node) runs every one of the 55 problem generators hundreds of times. For each problem it checks that the site's own answer passes its checker, that junk and near-miss input is rejected, that every multiple-choice question has exactly one right option, and that **no hint contains the answer**.
-- **`test_no_test_problems.js`** (Node) proves that no generated problem, worked example, lesson or flashcard reuses a practice-test problem. It compares each one against SHA-256 fingerprints of the test problems' numbers and variables. It found six near-copies during development, and those generators were fixed.
-- **`test_learning.py`** (Playwright) checks that all 27 lessons end their examples with a Your turn problem before the summary, that it counts as practice, and that practice shows the star goal and then the next section.
-- **`test_ui.py`** (Playwright) opens every lesson, lab, flashcard deck and practice set on a desktop and a phone screen. It answers and rates through them, runs Recall mode, mixed review and a chapter challenge, switches themes, and checks for console errors, horizontal overflow, unrendered math and saved progress.
-- **`test_security.py`** (Playwright) types injection payloads into every answer box in all 27 sections and into the lab inputs, sends malicious links, and loads tampered, corrupt and prototype-polluting saved data. It also blocks browser storage, checks the Content Security Policy and that nothing loads from other sites, and frames the page from another origin.
+- **`test_generators.js`** (Node) runs every one of the 66 problem generators hundreds of times. For each problem it checks that the site's own answer passes its checker, that junk and near-miss input is rejected, that every multiple-choice question has exactly one right option, and that **no hint contains the answer**.
+- **`test_no_test_problems.js`** (Node) proves that no generated problem, worked example, lesson or flashcard reuses a practice-test problem. It compares each one against SHA-256 fingerprints of the test problems' numbers and variables. It found six near-copies during development, and those generators were fixed. It also covers the final review, the final exam page, and checks that every generator runs behind the reserved-problem guard.
+- **`test_learning.py`** (Playwright) checks that all 31 lessons end their examples with a Your turn problem before the summary, that it counts as practice, and that practice shows the star goal and then the next section.
+- **`test_ui.py`** (Playwright) opens every lesson, lab, flashcard deck and practice set on a desktop and a phone screen. It answers and rates through them, runs Recall mode, mixed review, a chapter challenge and a full practice final, switches themes, and checks for console errors, horizontal overflow, unrendered math and saved progress.
+- **`test_security.py`** (Playwright) types injection payloads into every answer box in all 31 sections and into the lab inputs, sends malicious links, and loads tampered, corrupt and prototype-polluting saved data. It also blocks browser storage, checks the Content Security Policy and that nothing loads from other sites, and frames the page from another origin.
 - **`test_offline.py`** (Playwright) loads the site once, cuts the network, then reads a lesson, uses a graph lab, rates flashcards and solves a practice problem offline (fonts included). It checks that a new version is picked up when back online and that the app manifest and icons are valid.
 
 ```bash
@@ -244,10 +256,10 @@ index.html            page shell and Content Security Policy
 css/style.css         the design system (light + dark themes)
 js/engine.js          math parser, answer checkers and math text renderer
 js/graph.js           small SVG graphing library
-js/gens1.js, gens2.js the 55 problem generators (Chapters 1–2 and 3–4)
-js/content.js         lessons, worked examples, cheat sheets and prep maps
-js/cards.js           the 134 flashcards
-js/widgets.js         the 10 interactive labs
+js/gens1.js, gens2.js, gens3.js  the 66 problem generators (Chapters 1–2, 3–4 and 5)
+js/content.js         lessons, worked examples, cheat sheets, prep maps and the final exam page's data
+js/cards.js           the 159 flashcards
+js/widgets.js         the 12 interactive labs
 js/app.js             router, page layout, flashcards, practice, review and progress
 sw.js                 offline support
 fonts/                self-hosted fonts and their licenses
@@ -256,7 +268,7 @@ docs/                 README screenshots
 ```
 
 ## Built with
-Plain HTML, CSS and JavaScript, about 3,400 lines in total, with no frameworks, no build step and no dependencies. Graphs are hand-rolled SVG. Fonts are self-hosted Fraunces, Source Serif 4, Inter and AQ Legible Mono (based on Atkinson Hyperlegible Mono), all under the SIL Open Font License.
+Plain HTML, CSS and JavaScript, about 4,600 lines in total, with no frameworks, no build step and no dependencies. Graphs are hand-rolled SVG. Fonts are self-hosted Fraunces, Source Serif 4, Inter and AQ Legible Mono (based on Atkinson Hyperlegible Mono), all under the SIL Open Font License.
 
 ## About
 Made by **Christian Krantz** as a study aid for MAT 115 College Algebra at State Technical College of Missouri. Its companion project, [Subnet Sprint](https://github.com/ChristianJKrantz/subnet-sprint), does the same for IPv4 subnetting.
