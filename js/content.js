@@ -11,6 +11,7 @@ const E = (title, problem, steps) => ({ t: 'example', title, problem, steps });
 const W = (id, title) => ({ t: 'widget', id, title });
 const L = items => ({ t: 'list', items });
 const SC = (label, pts, signs, note) => ({ t: 'signchart', label, pts, signs, note });
+const FIG = (ineqs, caption) => ({ t: 'fig', ineqs, caption });
 
 AQ.chapters = [
 /* =============================================================== CHAPTER 1 */
@@ -353,8 +354,132 @@ AQ.chapters = [
       T('Log equations create extraneous solutions just like radical equations. <b>Always</b> plug each answer back in and make sure every log argument is positive.'),
       TIP('Not enough logs to combine? Combine what you can, then switch to exponential form. Two roads lead to the same place.')
     ] }
+  ] },
+/* =============================================================== CHAPTER 5 */
+{ n: 5, title: 'Systems of Equations & Inequalities', emoji: '🤝', color: 'teal',
+  blurb: 'Solve two equations at once by substitution or elimination, turn word problems into systems, find where curves cross, and shade the region that satisfies several inequalities.',
+  testLabel: 'Final-review prep map', testNote: 'Each row names the skill behind a Chapter 5 problem on the final review and points to the section that teaches it. No answers here.',
+  testMap: [
+    [51, 'Solve a linear system (elimination works well)', 'c5-linear'], [52, 'A system with infinitely many solutions, written in terms of y', 'c5-linear'],
+    [53, 'Set up the system for a two-item purchase problem', 'c5-apps'], [54, 'Set up the system for a two-item purchase problem', 'c5-apps'],
+    [55, 'Nonlinear system: a parabola and a line', 'c5-nonlinear'], [56, 'Nonlinear system: a parabola and a line', 'c5-nonlinear'],
+    [57, 'Graph the solution set of a system of inequalities', 'c5-ineq'], [58, 'Graph the solution set of a system of inequalities', 'c5-ineq']],
+  topics: [
+  { id: 'c5-linear', title: 'Solving Linear Systems', icon: '✖️', tag: 'Substitution, elimination, and the three possible outcomes', tests: [51, 52], practice: ['sys-solve', 'sys-type'],
+    cheat: ['A solution makes BOTH equations true: the point where the lines cross.', 'One solution: lines cross (consistent, independent). No solution: parallel lines (inconsistent), write ∅. Infinitely many: same line (dependent).', 'Substitution: solve one equation for a variable, plug it into the other.', 'Elimination: multiply so one variable’s coefficients are opposites, then add.', 'False statement like 0 = 5 → no solution. True statement 0 = 0 → infinitely many, written (x in terms of y, y).'],
+    learn: [
+      P('A <b>system of equations</b> is two (or more) equations that must be true at the same time. A <b>solution</b> is an ordered pair ~(x, y)~ that makes <b>every</b> equation true. On a graph, it is the point where the lines cross.'),
+      R('Three possible outcomes', 'The lines <b>cross once</b>: exactly one solution (the system is <b>consistent</b> and the equations are <b>independent</b>). The lines are <b>parallel</b>: no solution, written ∅ (the system is <b>inconsistent</b>). The lines are the <b>same line</b>: infinitely many solutions (the equations are <b>dependent</b>).'),
+      W('systemLab', 'System lab: move two lines and watch the solution change'),
+      R('Substitution method', '1) Solve one equation for one variable (pick a variable with coefficient 1 or -1 if you can). 2) Substitute that expression into the <b>other</b> equation. 3) Solve for the one variable left. 4) Substitute back to find the other variable. 5) Check the pair in both original equations.'),
+      E('Example: solve ~y = 2x - 1~ and ~3x + 2y = 12~', '~y = 2x - 1~ and ~3x + 2y = 12~', ['The first equation is already solved for ~y~. Substitute it into the second: ~3x + 2(2x - 1) = 12~', 'Distribute and combine: ~3x + 4x - 2 = 12~, so ~7x = 14~', '~x = 2~', 'Back-substitute: ~y = 2(2) - 1 = 3~', 'Check in the second equation: ~3(2) + 2(3) = 12~ ✓. The solution is ~(2, 3)~.']),
+      R('Elimination method', '1) Write both equations in standard form ~Ax + By = C~. 2) Multiply one or both equations so the coefficients of one variable are <b>opposites</b>. 3) Add the equations: that variable cancels. 4) Solve for the remaining variable. 5) Substitute back to find the other one, and check.'),
+      E('Example: solve ~3x + 4y = 10~ and ~5x - 3y = 7~', '~3x + 4y = 10~ and ~5x - 3y = 7~', ['To cancel ~y~, make its coefficients ~12~ and ~-12~: multiply the first equation by 3 and the second by 4.', '~9x + 12y = 30~ and ~20x - 12y = 28~', 'Add: ~29x = 58~, so ~x = 2~', 'Substitute into the first equation: ~3(2) + 4y = 10~, so ~4y = 4~ and ~y = 1~', 'Check in the second: ~5(2) - 3(1) = 7~ ✓. The solution is ~(2, 1)~.']),
+      TIP('If an equation has fractions or decimals, multiply it by the LCD (or by 10 or 100) first. Whole-number coefficients make elimination much easier.'),
+      E('Example (no solution): ~2x - 3y = 4~ and ~-4x + 6y = 1~', '~2x - 3y = 4~ and ~-4x + 6y = 1~', ['Multiply the first equation by 2: ~4x - 6y = 8~', 'Add it to the second equation: ~0 = 9~', 'Both variables vanished and the statement is <b>false</b>. The lines are parallel.', 'No solution: the solution set is ∅ (an inconsistent system).']),
+      E('Example (infinitely many): ~x + 3y = 2~ and ~-2x - 6y = -4~', '~x + 3y = 2~ and ~-2x - 6y = -4~', ['Multiply the first equation by 2: ~2x + 6y = 4~', 'Add it to the second: ~0 = 0~. A <b>true</b> statement: both equations describe the same line.', 'Every point on that line works. Solve one equation for ~x~ in terms of ~y~: ~x = -3y + 2~', 'Write the solution set with ~y~ as the free variable: ~{(-3y + 2, y)}~']),
+      T('~0 = 0~ does not mean ~x = 0~ and a false statement does not mean you made a mistake. Read what is left: <b>false → no solution</b>, <b>true → infinitely many</b>.')
+    ] },
+  { id: 'c5-apps', title: 'Word Problems with Two Unknowns', icon: '🛒', tag: 'Two facts make two equations', tests: [53, 54], practice: ['sys-setup', 'sys-cost', 'sys-mixture'],
+    cheat: ['Name both unknowns: “Let x = …, y = …”.', 'Find two separate facts in the problem; each one becomes an equation.', 'Purchases: (how many) · (price) + (how many) · (price) = total.', 'Mixtures: amounts add up, AND rate · amount (the pure part) adds up.', 'Rates as decimals: 15% → 0.15. Answer the question that was asked, with units.'],
+    learn: [
+      P('Many problems have <b>two</b> unknown quantities. Two variables are often easier than one: you write one equation for each fact in the story, then solve the system.'),
+      R('The plan', '1) Read until you know what is given and what you need. 2) Assign a variable to each unknown and <b>write down what it stands for</b>. 3) Write two equations that connect the unknowns. 4) Solve the system. 5) Answer the question in a sentence, and check that it makes sense.'),
+      R('Set up only', 'Some problems only ask you to <b>set up</b> the system. Then the answer is the two equations, with the variables defined. You don’t solve them.'),
+      E('Example: 4 tacos and 3 sodas cost $13.75. 2 tacos and 5 sodas cost $11.25. Find the price of each.', '4 tacos + 3 sodas = $13.75; 2 tacos + 5 sodas = $11.25', ['Let ~x~ = price of one taco and ~y~ = price of one soda.', 'Each purchase is one equation: ~4x + 3y = 13.75~ and ~2x + 5y = 11.25~', 'Multiply the second equation by ~-2~: ~-4x - 10y = -22.5~', 'Add to the first: ~-7y = -8.75~, so ~y = 1.25~', 'Substitute: ~4x + 3(1.25) = 13.75~, so ~4x = 10~ and ~x = 2.5~', 'A taco costs $2.50 and a soda costs $1.25.']),
+      E('Example: a truck rental is 3 days and 200 miles for $195, or 2 days and 400 miles for $210. Find the daily fee and the cost per mile.', '3 days + 200 miles = $195; 2 days + 400 miles = $210', ['Let ~x~ = daily fee and ~y~ = cost per mile.', '~3x + 200y = 195~ and ~2x + 400y = 210~', 'Multiply the first by ~-2~: ~-6x - 400y = -390~. Add to the second: ~-4x = -180~, so ~x = 45~', 'Substitute: ~3(45) + 200y = 195~, so ~200y = 60~ and ~y = 0.3~', 'The truck costs $45 per day plus $0.30 per mile.']),
+      R('Mixture problems', 'Write one equation for the <b>amounts</b> (they add up to the total) and one for the <b>pure part</b> (rate × amount for each solution adds up to rate × amount of the mix). A small table keeps it straight.'),
+      E('Example: how many liters of a 15% saline solution and a 40% saline solution make 50 liters of a 25% solution?', '15% and 40% solutions → 50 L of 25%', ['Let ~x~ = liters of 15% and ~y~ = liters of 40%.', 'Amounts: ~x + y = 50~', 'Pure salt: ~0.15x + 0.40y = 0.25(50) = 12.5~', 'Substitute ~y = 50 - x~: ~0.15x + 20 - 0.4x = 12.5~, so ~-0.25x = -7.5~ and ~x = 30~', '~y = 50 - 30 = 20~. Use 30 L of the 15% solution and 20 L of the 40% solution.']),
+      TIP('A quick sanity check for mixtures: the target strength is between the two strengths, and it sits closer to the one you use more of.'),
+      T('Write percents as decimals (~40% = 0.40~), and keep money in dollars or cents, not both. Mixing units is the most common slip in these problems.')
+    ] },
+  { id: 'c5-nonlinear', title: 'Nonlinear Systems', icon: '🌀', tag: 'Where curves cross', tests: [55, 56], practice: ['nl-line-parab', 'nl-circle', 'nl-xy'],
+    cheat: ['Nonlinear system: at least one equation is not linear.', 'One equation linear → solve it for a variable, substitute into the other.', 'Both equations with only x² and y² terms → eliminate.', 'Find each partner value from the equation that gives ONE answer (usually the linear one), then check.', 'Line & parabola or line & circle: 0, 1 or 2 solutions. Two conics: up to 4.'],
+    learn: [
+      P('A <b>nonlinear system</b> has at least one equation that isn’t linear, like a parabola, a circle or ~xy = k~. The same two methods work. <b>Substitution</b> is the go-to when one equation is linear.'),
+      R('Substitution', 'Solve the linear equation for one variable. Substitute into the other equation. You usually get a quadratic: set it equal to 0 and factor or use the quadratic formula. Find each partner value, then check every point.'),
+      E('Example: solve ~y = x^2 - 4x + 1~ and ~y = 2x - 4~', '~y = x^2 - 4x + 1~ and ~y = 2x - 4~', ['Both are solved for ~y~, so set them equal: ~x^2 - 4x + 1 = 2x - 4~', 'Move everything to one side: ~x^2 - 6x + 5 = 0~', 'Factor: ~(x - 1)(x - 5) = 0~, so ~x = 1~ or ~x = 5~', 'Use the line for ~y~: ~y = 2(1) - 4 = -2~ and ~y = 2(5) - 4 = 6~', 'Check in the parabola: ~1 - 4 + 1 = -2~ ✓ and ~25 - 20 + 1 = 6~ ✓. Solutions: ~(1, -2)~ and ~(5, 6)~.']),
+      P('<b>Picture it first.</b> A line can meet a parabola or a circle 0, 1 or 2 times. A parabola and a circle, or two circles, can meet up to 4 times. Knowing the possible count tells you how many points to look for.'),
+      R('Elimination', 'When both equations contain only ~x^2~ and ~y^2~ terms, treat ~x^2~ and ~y^2~ as the unknowns and eliminate one of them. Each value of ~x^2~ gives <b>two</b> values of ~x~ (±).'),
+      E('Example: solve ~x^2 + y^2 = 34~ and ~x^2 - y^2 = 16~', '~x^2 + y^2 = 34~ and ~x^2 - y^2 = 16~', ['The ~y^2~ terms are already opposites. Add: ~2x^2 = 50~, so ~x^2 = 25~ and ~x = ±5~', 'Substitute ~x^2 = 25~ into the first: ~25 + y^2 = 34~, so ~y^2 = 9~ and ~y = ±3~', 'Pair every ~x~ with every ~y~: ~(5, 3)~, ~(5, -3)~, ~(-5, 3)~, ~(-5, -3)~', 'Four solutions, which makes sense: a circle and a hyperbola can cross four times.']),
+      E('Example: solve ~xy = 6~ and ~x + y = 5~', '~xy = 6~ and ~x + y = 5~', ['Solve the linear one for ~y~: ~y = 5 - x~', 'Substitute: ~x(5 - x) = 6~, so ~5x - x^2 = 6~', 'Rearrange: ~x^2 - 5x + 6 = 0~, so ~(x - 2)(x - 3) = 0~', '~x = 2~ gives ~y = 3~, and ~x = 3~ gives ~y = 2~. Solutions: ~(2, 3)~ and ~(3, 2)~.']),
+      E('Example (complex solutions): solve ~x^2 + y^2 = 4~ and ~y = x + 4~', '~x^2 + y^2 = 4~ and ~y = x + 4~', ['Substitute: ~x^2 + (x + 4)^2 = 4~, so ~2x^2 + 8x + 12 = 0~', 'Divide by 2: ~x^2 + 4x + 6 = 0~. The discriminant is ~16 - 24 = -8~, which is negative.', 'Quadratic formula: ~x = -2 ± i sqrt(2)~, and then ~y = x + 4 = 2 ± i sqrt(2)~', 'The solutions are nonreal, so the line never touches the circle. There are no real intersection points.']),
+      T('Find each partner value from an equation that gives <b>one</b> answer (usually the linear one). Using ~x^2 + y^2 = ...~ gives a ± pair, and one of those may not satisfy the other equation. Check every point in both equations.')
+    ] },
+  { id: 'c5-ineq', title: 'Systems of Inequalities', icon: '🗺️', tag: 'Shade where the solutions overlap', tests: [57, 58], practice: ['ineq-boundary', 'ineq-points', 'ineq-match'],
+    cheat: ['Graph the boundary line: < or > → dashed; ≤ or ≥ → solid.', 'Test a point not on the line, like (0, 0). True → shade its side.', 'Solved for y: y > or y ≥ shades above; y < or y ≤ shades below. x > c shades right.', 'Dividing or multiplying by a negative flips the inequality.', 'System: the solution is where every shading overlaps (solid edges included).'],
+    learn: [
+      P('A <b>linear inequality in two variables</b> looks like ~Ax + By < C~ (or with ~≤~, ~>~, ~≥~). Its graph is a <b>half-plane</b>: all the points on one side of a line, sometimes including the line itself.'),
+      R('Graphing one inequality', '1) Replace the inequality with = and graph that <b>boundary line</b>. 2) Use a <b>dashed</b> line for < or > (points on it don’t count) and a <b>solid</b> line for ≤ or ≥. 3) Test a point that isn’t on the line, usually ~(0, 0)~. If it makes the inequality true, shade its side; if false, shade the other side.'),
+      E('Example: graph ~y ≥ -2x + 3~', '~y ≥ -2x + 3~', ['Boundary: ~y = -2x + 3~ (y-intercept 3, slope -2). The symbol is ~≥~, so the line is solid.', 'Test ~(0, 0)~: ~0 ≥ 3~ is false.', 'Shade the side away from the origin, which is above the line. (Shortcut: “~y ≥~” always shades above.)']),
+      FIG([{ a: 2, b: 1, c: 3, op: '>=' }], '~y ≥ -2x + 3~: solid boundary, shaded above'),
+      TIP('Solving for ~y~ gives a shortcut: ~y >~ or ~y ≥~ shades <b>above</b> the line, ~y <~ or ~y ≤~ shades <b>below</b>. For a vertical line, ~x > c~ shades to the <b>right</b>.'),
+      E('Example: graph ~3x - 2y < 6~', '~3x - 2y < 6~', ['Solve for ~y~: ~-2y < -3x + 6~', 'Divide by ~-2~ and <b>flip</b> the symbol: ~y > {3|2}x - 3~', 'Dashed boundary (strict ~<~), and shade above it. Test ~(0, 0)~ in the original: ~0 < 6~ ✓, and the origin is above the line.']),
+      T('Multiplying or dividing an inequality by a <b>negative</b> number flips the symbol. Forgetting it shades the wrong side, so double-check with a test point.'),
+      R('A system of inequalities', 'Graph each inequality on the same axes. The solution set is the region where <b>all</b> the shadings overlap, including any part of a solid boundary that touches it. Points on a dashed boundary are never included.'),
+      W('inequalityLab', 'Inequality lab: choose the symbols and watch the overlap'),
+      E('Example: graph the system ~y < x + 2~ and ~x + 2y ≥ -4~', '~y < x + 2~ and ~x + 2y ≥ -4~', ['First: dashed line ~y = x + 2~. Test ~(0, 0)~: ~0 < 2~ ✓, so shade below it (the origin’s side).', 'Second: solid line through ~(-4, 0)~ and ~(0, -2)~. Test ~(0, 0)~: ~0 ≥ -4~ ✓, so shade the origin’s side (above it).', 'The solution set is the overlap: the region below the dashed line and above the solid one.']),
+      FIG([{ a: -1, b: 1, c: 2, op: '<' }, { a: 1, b: 2, c: -4, op: '>=' }], 'The system ~y < x + 2~ and ~x + 2y ≥ -4~: only the overlap is shaded'),
+      E('Example: graph ~x ≥ 0~, ~y ≥ 0~, ~2x + y ≤ 8~, ~x + 3y ≤ 9~', 'four inequalities', ['~x ≥ 0~ and ~y ≥ 0~ keep you in the first quadrant (solid axes).', '~2x + y ≤ 8~: solid line through ~(4, 0)~ and ~(0, 8)~; the origin works, so shade toward it.', '~x + 3y ≤ 9~: solid line through ~(9, 0)~ and ~(0, 3)~; shade toward the origin.', 'The overlap is a four-sided region with corners ~(0, 0)~, ~(4, 0)~, ~(3, 2)~ and ~(0, 3)~.']),
+      FIG([{ a: 1, b: 0, c: 0, op: '>=' }, { a: 0, b: 1, c: 0, op: '>=' }, { a: 2, b: 1, c: 8, op: '<=' }, { a: 1, b: 3, c: 9, op: '<=' }], 'Four inequalities: the shaded region is the solution set'),
+      TIP('A compound inequality like ~-3 ≤ x ≤ 2~ is two inequalities at once. On a graph it is a vertical strip between two solid lines.')
+    ] }
   ] }
 ];
+
+/* Final exam prep. The map names the skill behind each final-review problem (never the problem or its answer),
+   the section that teaches it, and the generator that practices it. */
+AQ.final = {
+  map: [
+    [1, 'Divide complex numbers (multiply by the conjugate)', 'c1-complex', 'cx-div'], [2, 'Divide complex numbers (multiply by the conjugate)', 'c1-complex', 'cx-div'],
+    [3, 'Radical equation (check for extraneous solutions)', 'c1-rr', 'radical-eq'], [4, 'Radical equation (check for extraneous solutions)', 'c1-rr', 'radical-eq'],
+    [5, 'Two-account simple interest word problem', 'c1-apps', 'interest-mix'], [6, 'Two-account simple interest word problem', 'c1-apps', 'interest-mix'],
+    [7, 'Quadratic inequality with test intervals', 'c1-ineq', 'quad-ineq'], [8, 'Quadratic inequality with test intervals', 'c1-ineq', 'quad-ineq'],
+    [9, 'Absolute value equation', 'c1-abs', 'abs-eq'], [10, 'Absolute value equation', 'c1-abs', 'abs-eq'],
+    [11, 'Solve a formula for a variable that appears twice (factor it out)', 'c1-linear', 'solve-formula'], [12, 'Solve a formula for a variable that appears twice (factor it out)', 'c1-linear', 'solve-formula'],
+    [13, 'Equation quadratic in form (rational exponents)', 'c1-form', 'sub-eq'], [14, 'Equation quadratic in form (rational exponents)', 'c1-form', 'sub-eq'],
+    [15, 'Center and radius from a general-form circle', 'c2-circle', 'circle-general'], [16, 'Center and radius from a general-form circle', 'c2-circle', 'circle-general'],
+    [17, 'Line through two points, in slope-intercept form', 'c2-lines', 'line-two'], [18, 'Line through two points, in slope-intercept form', 'c2-lines', 'line-two'],
+    [19, 'Increasing, decreasing and constant intervals from a graph', 'c2-read', 'inc-dec'], [20, 'Increasing, decreasing and constant intervals from a graph', 'c2-read', 'inc-dec'],
+    [21, 'Write the equation of a graph (a shifted basic shape)', 'c2-read', 'graph-eq'], [22, 'Write the equation of a graph (a shifted basic shape)', 'c2-read', 'graph-eq'],
+    [23, 'Graph a piecewise function', 'c2-piece', 'piecewise-eval'], [24, 'Graph a piecewise function', 'c2-piece', 'piecewise-eval'],
+    [25, 'Find (f − g)(x)', 'c2-ops', 'fn-arith'], [26, 'Find (f − g)(x)', 'c2-ops', 'fn-arith'],
+    [27, 'Evaluate a composition at a number', 'c2-ops', 'fn-comp'], [28, 'Evaluate a composition at a number', 'c2-ops', 'fn-comp'],
+    [29, 'Vertex of a parabola', 'c3-quad', 'parabola-features'], [30, 'Vertex of a parabola', 'c3-quad', 'parabola-features'],
+    [31, 'Synthetic division', 'c3-synth', 'synth-div'], [32, 'Synthetic division', 'c3-synth', 'synth-div'],
+    [33, 'Factor completely, given one zero', 'c3-factor', 'factor-zero'], [34, 'Factor completely, given one zero', 'c3-factor', 'factor-zero'],
+    [35, 'Polynomial of least degree from its graph', 'c3-end', 'poly-from-graph'], [36, 'Polynomial of least degree from its graph', 'c3-end', 'poly-from-graph'],
+    [37, 'Sketch a rational function (asymptotes, intercepts)', 'c3-rational', 'rational-features'], [38, 'Sketch a rational function (asymptotes, intercepts)', 'c3-rational', 'rational-features'],
+    [39, 'Vertical asymptotes of a rational function', 'c3-rational', 'rational-asym'], [40, 'Vertical asymptotes of a rational function', 'c3-rational', 'rational-asym'],
+    [41, 'Inverse of a one-to-one function', 'c4-inverse', 'inverse-fn'], [42, 'Inverse of a one-to-one function', 'c4-inverse', 'inverse-fn'],
+    [43, 'Expand a logarithm with the log properties', 'c4-logprops', 'log-expand'], [44, 'Expand a logarithm with the log properties', 'c4-logprops', 'log-expand'],
+    [45, 'Log equation with logs on both sides', 'c4-logeq', 'log-eq-prop'], [46, 'Log equation with logs on both sides', 'c4-logeq', 'log-eq-prop'],
+    [47, 'Log equation: switch to exponential form', 'c4-logeq', 'log-eq-basic'], [48, 'Log equation: switch to exponential form', 'c4-logeq', 'log-eq-basic'],
+    [49, 'How long until money grows to a target (compound interest)', 'c4-interest', 'time-to-grow'], [50, 'How long until money grows to a target (compound interest)', 'c4-interest', 'time-to-grow'],
+    [51, 'Solve a linear system', 'c5-linear', 'sys-solve'], [52, 'A system with infinitely many solutions, in terms of y', 'c5-linear', 'sys-type'],
+    [53, 'Set up the system for a two-item purchase problem', 'c5-apps', 'sys-setup'], [54, 'Set up the system for a two-item purchase problem', 'c5-apps', 'sys-setup'],
+    [55, 'Nonlinear system: a parabola and a line', 'c5-nonlinear', 'nl-line-parab'], [56, 'Nonlinear system: a parabola and a line', 'c5-nonlinear', 'nl-line-parab'],
+    [57, 'Graph the solution set of a system of inequalities', 'c5-ineq', 'ineq-match'], [58, 'Graph the solution set of a system of inequalities', 'c5-ineq', 'ineq-boundary']],
+  /* the formula sheet for the final, as [name, formula] */
+  formulas: [
+    ['Distance formula', '~d = sqrt((x_2 - x_1)^2 + (y_2 - y_1)^2)~'],
+    ['Midpoint formula', '~({x_1 + x_2|2}, {y_1 + y_2|2})~'],
+    ['Circle, center-radius form', '~(x - h)^2 + (y - k)^2 = r^2~, center ~(h, k)~, radius ~r~'],
+    ['Point-slope form of a line', '~y - y_1 = m(x - x_1)~'],
+    ['Slope-intercept form of a line', '~y = mx + b~'],
+    ['Vertex of a parabola', '~(h, k)~ where ~h = -{b|2a}~ and ~k = f(h)~'],
+    ['Logarithm', '~y = log_a x~ if and only if ~x = a^y~'],
+    ['Compound interest', '~A = P(1 + {r|n})^(nt)~'],
+    ['Continuously compounded interest', '~A = Pe^(rt)~'],
+    ['Product property', '~log_a(xy) = log_a x + log_a y~'],
+    ['Quotient property', '~log_a({x|y}) = log_a x - log_a y~'],
+    ['Power property', '~log_a(x^r) = r log_a x~'],
+    ['Inverse property', '~log_a(a^x) = x~'],
+    ['Vertical asymptotes', 'Set the denominator equal to 0 and solve for ~x~.'],
+    ['Horizontal or oblique asymptote', 'Numerator degree lower: ~y = 0~. Same degree: ~y = {a_n|b_n}~ (ratio of leading coefficients). Numerator degree exactly one higher: divide and drop the remainder to get the oblique asymptote.'],
+    ['Graphing a rational function', '1) vertical asymptotes, 2) horizontal or oblique asymptote, 3) y-intercept, 4) x-intercepts, 5) does it cross the nonvertical asymptote? Solve ~f(x) = b~ or ~f(x) = mx + b~, 6) plot a few points, 7) sketch.']
+  ]
+};
 
 AQ.topicIndex = {};
 AQ.chapters.forEach(ch => ch.topics.forEach(t => { t.ch = ch.n; AQ.topicIndex[t.id] = t; }));

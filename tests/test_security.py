@@ -36,7 +36,7 @@ with sync_playwright() as pw:
 
     print('Normal use')
     pg.goto(URL); pg.wait_for_selector('.plan')
-    for h in ['#/ch/1', '#/ch/1/c1-linear', '#/ch/3/c3-quad', '#/ch/4/c4-logeq/cards', '#/ch/2/c2-circle/practice', '#/review', '#/progress', '#/ch/2/cheat']:
+    for h in ['#/ch/1', '#/ch/1/c1-linear', '#/ch/3/c3-quad', '#/ch/4/c4-logeq/cards', '#/ch/2/c2-circle/practice', '#/review', '#/progress', '#/ch/2/cheat', '#/ch/5/c5-ineq', '#/final']:
         pg.goto(URL + h); pg.wait_for_timeout(150)
     ok(not offsite, f'pages load nothing from other sites {offsite[:3]}')
     ok(not cspv, f'the site itself triggers no CSP violations {cspv[:2]}')
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
             pg.click('text=Check answer'); pg.wait_for_timeout(20)
         msgs = ' '.join(pg.locator('.fmsg').all_inner_texts())
         if pwned() or '7*7' in msgs and '49' in msgs: break
-    ok(not pwned(), f'{typed} injection attempts in the answer boxes of all 27 sections run nothing')
+    ok(not pwned(), f'{typed} injection attempts in the answer boxes of all {len(topics)} sections run nothing')
     pg.goto(f'{URL}#/ch/1/c1-ineq'); pg.wait_for_selector('.widget .wtext')
     for p in PAYLOADS: pg.fill('.widget .wtext', p); pg.wait_for_timeout(20)
     ok(not pwned(), 'injection attempts in the interval lab’s text box run nothing')

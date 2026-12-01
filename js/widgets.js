@@ -184,5 +184,52 @@ W.rationalLab = function (host) {
   sliders(s.sl, [{ k: 'a', label: 'a (top coefficient)', min: -3, max: 3, step: 1, val: 1 }, { k: 'p', label: 'numerator zero p', min: -6, max: 6, step: 1, val: -3 }, { k: 'q', label: 'numerator zero q', min: -6, max: 6, step: 1, val: 4 }, { k: 'r', label: 'denominator zero r', min: -6, max: 6, step: 1, val: -2 }, { k: 's', label: 'denominator zero s', min: -6, max: 6, step: 1, val: 2 }], draw);
   draw({ a: 1, p: -3, q: 4, r: -2, s: 2 });
 };
+/* ---------- system lab (ch5) ---------- */
+const lineTxt = (m, b) => 'y = ' + (m === 0 ? f1(b) : coef(m, 'x') + tail(b));
+W.systemLab = function (host) {
+  const s = shell(host);
+  const draw = v => {
+    const same = v.m1 === v.m2 && v.b1 === v.b2, par = v.m1 === v.m2 && !same;
+    const pts = [];
+    let msg;
+    if (same) msg = '<b>Same line:</b> every point on it works, so there are <b>infinitely many</b> solutions (dependent equations).';
+    else if (par) msg = '<b>Parallel lines:</b> same slope, different intercepts. They never meet, so there is <b>no solution</b> (inconsistent system).';
+    else {
+      const x = (v.b2 - v.b1) / (v.m1 - v.m2), y = v.m1 * x + v.b1;
+      pts.push({ x, y, label: '(' + f1(x) + ', ' + f1(y) + ')', cls: 'c-w' });
+      msg = '<b>One solution:</b> the lines cross at ' + H('~(' + f1(x) + ', ' + f1(y) + ')~') + '. Check: it makes both equations true.';
+    }
+    s.plot.innerHTML = plot({ xmin: -10, xmax: 10, ymin: -10, ymax: 10, step: 1, lab: 2, label: 'two lines and where they meet', curves: [{ f: x => v.m1 * x + v.b1, cls: 'c-a' }, { f: x => v.m2 * x + v.b2, cls: same ? 'c-b dashed' : 'c-b' }], points: pts });
+    s.out.innerHTML = H('<span class="key a">Line 1:</span> ~' + lineTxt(v.m1, v.b1) + '~<br><span class="key b">Line 2:</span> ~' + lineTxt(v.m2, v.b2) + '~') + '<p>' + msg + '</p>';
+  };
+  const vals = sliders(s.sl, [{ k: 'm1', label: 'line 1 slope', min: -3, max: 3, step: 0.5, val: 1 }, { k: 'b1', label: 'line 1 intercept', min: -6, max: 6, step: 1, val: -2 }, { k: 'm2', label: 'line 2 slope', min: -3, max: 3, step: 0.5, val: -0.5 }, { k: 'b2', label: 'line 2 intercept', min: -6, max: 6, step: 1, val: 4 }], draw);
+  draw(vals);
+};
+
+/* ---------- inequality lab (ch5) ---------- */
+W.inequalityLab = function (host) {
+  const s = shell(host);
+  const sym = { '<': '<', '<=': '≤', '>': '>', '>=': '≥' }, ops = [['<', '<'], ['<=', '≤'], ['>', '>'], ['>=', '≥']];
+  const st = { o1: '<=', o2: '>' };
+  const holds = (v, op, c) => op === '<' ? v < c : op === '<=' ? v <= c + 1e-9 : op === '>' ? v > c : v >= c - 1e-9;
+  // y op m*x + b  ⇔  -m*x + y op b; the grapher wants the "<=" form
+  const half = (m, b, op) => op[0] === '<' ? [-m, 1, b] : [m, -1, -b];
+  let vals;
+  const draw = () => {
+    const v = vals, A = { m: v.m1, b: v.b1, op: st.o1 }, B = { m: v.m2, b: v.b2, op: st.o2 };
+    const ok = q => holds(v.py, q.op, q.m * v.px + q.b), in1 = ok(A), in2 = ok(B);
+    s.plot.innerHTML = plot({ xmin: -8, xmax: 8, ymin: -8, ymax: 8, step: 1, lab: 2, label: 'two inequalities, their shading and the overlap',
+      shade: [{ hp: [half(A.m, A.b, A.op)], cls: 'sh-faint' }, { hp: [half(B.m, B.b, B.op)], cls: 'sh-faint' }, { hp: [half(A.m, A.b, A.op), half(B.m, B.b, B.op)], cls: 'sh-a' }],
+      lines: [{ a: -A.m, b: 1, c: A.b, dash: A.op.length === 1, cls: 'c-a' }, { a: -B.m, b: 1, c: B.b, dash: B.op.length === 1, cls: 'c-b' }],
+      points: [{ x: v.px, y: v.py, label: '(' + v.px + ', ' + v.py + ')', cls: in1 && in2 ? 'c-w' : 'c-t' }] });
+    const row = (q, n, good) => '<span class="key ' + (n === 1 ? 'a' : 'b') + '">' + n + ':</span> ' + H('~y ' + sym[q.op] + ' ' + (q.m === 0 ? f1(q.b) : coef(q.m, 'x') + tail(q.b)) + '~') + ' ' + (q.op.length === 1 ? '(dashed)' : '(solid)') + ' ' + (good ? '✓' : '✗');
+    s.out.innerHTML = row(A, 1, in1) + '<br>' + row(B, 2, in2) + '<p>The point ' + H('~(' + v.px + ', ' + v.py + ')~') + (in1 && in2 ? ' makes <b>both</b> true, so it is in the darker overlap: a solution.' : ' fails at least one inequality, so it is <b>not</b> a solution.') + '</p>';
+  };
+  selectRow(s.sl, 'inequality 1', ops, st.o1, v => { st.o1 = v; draw(); });
+  selectRow(s.sl, 'inequality 2', ops, st.o2, v => { st.o2 = v; draw(); });
+  const box = document.createElement('div'); s.sl.appendChild(box);
+  vals = sliders(box, [{ k: 'm1', label: 'line 1 slope', min: -3, max: 3, step: 0.5, val: 1 }, { k: 'b1', label: 'line 1 intercept', min: -6, max: 6, step: 1, val: 2 }, { k: 'm2', label: 'line 2 slope', min: -3, max: 3, step: 0.5, val: -1 }, { k: 'b2', label: 'line 2 intercept', min: -6, max: 6, step: 1, val: -1 }, { k: 'px', label: 'test point x', min: -7, max: 7, step: 1, val: 0 }, { k: 'py', label: 'test point y', min: -7, max: 7, step: 1, val: 0 }], () => draw());
+  draw();
+};
 if (typeof module !== 'undefined' && module.exports) module.exports = AQ;
 })(typeof window !== 'undefined' ? window : globalThis);

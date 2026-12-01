@@ -452,6 +452,85 @@ function eqCheck(expectedFn, o = {}) {
     return OK();
   };
 }
+/* ---- systems: a list of ordered pairs, or a whole solution set ---- */
+const PAIR_RE = /\(\s*((?:[^(),]|\([^()]*\))+?)\s*,\s*((?:[^(),]|\([^()]*\))+?)\s*\)/g;
+function readPairs(str) {
+  const s = String(str).replace(/[{}]/g, ' ');
+  const out = []; let m; PAIR_RE.lastIndex = 0;
+  while ((m = PAIR_RE.exec(s))) out.push([m[1], m[2]]);
+  const rest = s.replace(PAIR_RE, '').replace(/\band\b|\bor\b|[,;\s]/gi, '');
+  if (rest) throw new Error('junk');
+  return out;
+}
+/* every real solution of a system, as points; [] means no real solution */
+function ptSetCheck(points, o = {}) {
+  const tol = o.tol === undefined ? 1e-6 : o.tol;
+  return str => {
+    const s = String(str).trim();
+    if (!s) return NO('Write each solution as an ordered pair, like (2, -1), (4, 3).');
+    if (NONE_RE.test(s)) return points.length ? NO(o.noneMsg || 'There is at least one real solution. Keep working.') : OK();
+    if (!points.length) return NO(o.emptyMsg || 'Plug your point into both equations. Does it really work in both?');
+    let got; try { got = readPairs(s).map(([a, b]) => [evalReal(a), evalReal(b)]); } catch (e) { return NO('Write each solution as an ordered pair, like (2, -1), and separate the pairs with commas.'); }
+    if (!got.length) return NO('Write each solution as an ordered pair, like (2, -1), and separate the pairs with commas.');
+    const same = (p, q) => Math.abs(p[0] - q[0]) <= tol && Math.abs(p[1] - q[1]) <= tol;
+    const hit = points.filter(p => got.some(g => same(g, p))), extra = got.filter(g => !points.some(p => same(g, p)));
+    if (hit.length === points.length && !extra.length) return OK();
+    if (extra.some(g => points.some(p => same([g[1], g[0]], p)))) return NO('At least one pair has its numbers in the wrong order. x comes first.');
+    if (!extra.length) return NO('Good so far, but there ' + (points.length - hit.length === 1 ? 'is one more solution' : 'are more solutions') + '. Did you find the other value of the variable you solved for?');
+    if (hit.length) return NO('At least one of those points doesn’t work. Check each one in both equations.');
+    return NO(o.wrong || 'Not quite. Check each point in both original equations.');
+  };
+}
+/* a linear system's solution set: one point, none, or a dependent line written as (x in terms of y, y) */
+function sysCheck(kind, d) {
+  const EXPECT = 'Write the solution set as an ordered pair with y as the second coordinate, like (3y + 2, y).';
+  return str => {
+    const s = String(str).trim();
+    if (!s) return NO(READ_FAIL);
+    if (NONE_RE.test(s)) return kind === 'none' ? OK() : NO(kind === 'dep' ? 'Every point on the line works, so the solution set isn’t empty. ' + EXPECT : 'This system has a solution. Keep working.');
+    if (/infinit|many|all/i.test(s)) return kind === 'dep' ? NO('Right, there are infinitely many. ' + EXPECT) : NO('Not quite. Check the system again: did a variable really cancel along with the numbers?');
+    if (kind === 'none') return NO('Check your point in both equations. When the variables cancel and you’re left with a false statement, there is no solution: answer none.');
+    if (kind === 'one') return ptCheck(d.x, d.y)(s);
+    let pr; try { pr = readPairs(s); } catch (e) { return NO(EXPECT); }
+    if (pr.length !== 1) return NO(EXPECT);
+    const [A, B] = pr[0].map(t => t.trim());
+    if (/^y$/i.test(B)) return exprCheck(d.xOfY, { vars: ['y'], wrong: 'That expression for x doesn’t fit the equations. Solve one equation for x in terms of y.' })(A);
+    if (/^x$/i.test(A) && d.yOfX) { const r = exprCheck(d.yOfX, { vars: ['x'] })(B); return r.ok ? NO('That describes the same line, but your class writes it in terms of y. ' + EXPECT) : NO(EXPECT); }
+    return NO(EXPECT);
+  };
+}
+
+/* ---- reserved problems ----
+   Practice problems must never reproduce a problem from the class's own review sheets. Those problems are kept out
+   of this code: only short hashes of their numbers and variables are stored (see gens3.js), and a generated problem
+   whose numbers hash to one of them is thrown away and made again. Tokenizing matches tests/fingerprint.js. */
+function probToks(s, words) {
+  s = String(s).replace(/<[^>]+>/g, ' ').replace(/[−–]/g, '-').replace(/(\d),(\d{3})(?!\d)/g, (m, a, b) => a + b)
+    .replace(/\{([^{}|]*)\|/g, (m, a) => '{' + a + ' / ').replace(/[,|]/g, '#').replace(/[{}~$%]/g, ' ');
+  let prev; do { prev = s; s = s.replace(/(\d)\s+(?=[\d.])/g, (m, a) => a + '#'); } while (s !== prev);
+  s = s.replace(/\s+/g, '');
+  return (s.match(words ? /-?\d+(?:\.\d+)?/g : /-?\d+(?:\.\d+)?|[a-z]+|\//gi) || []).map(t => /\d/.test(t) ? String(Number(t)) : t.toLowerCase());
+}
+function probRuns(text, words) {
+  const segs = String(text).split('~').filter((_, i) => i % 2).map(t => probToks(t, words)), out = words ? [probToks(text, true)] : [];
+  for (let i = 0; i < segs.length; i++) { let run = []; for (let j = i; j < segs.length; j++) { run = run.concat(segs[j]); out.push(run); } }
+  return out.filter(c => c.length);
+}
+const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+const RESERVED = { m: new Map(), w: new Map() };    // mode → length → Set of hashes
+/* entries look like 'm6:1x9k2a' (mode, token count, hash) */
+function reserve(list) { list.forEach(e => { const m = /^([mw])(\d+):(\w+)$/.exec(e); if (!m) return; const byLen = RESERVED[m[1]]; if (!byLen.has(+m[2])) byLen.set(+m[2], new Set()); byLen.get(+m[2]).add(m[3]); }); }
+function isReserved(text) {
+  for (const mode of ['m', 'w']) {
+    const byLen = RESERVED[mode]; if (!byLen.size) continue;
+    for (const c of probRuns(text, mode === 'w')) for (const [len, set] of byLen) {
+      if (c.length === len && set.has(fnv(c.join(',')))) return true;
+      if (mode === 'w' || len >= 6) for (let i = 0; i + len <= c.length; i++) if (set.has(fnv(c.slice(i, i + len).join(',')))) return true;
+    }
+  }
+  return false;
+}
+
 /* simplify sqrt(n) -> [outside, inside] */
 function simpRad(n) { let out = 1, inn = n; for (let f = 2; f * f <= inn; f++) while (inn % (f * f) === 0) { inn /= f * f; out *= f; } return [out, inn]; }
 const radStr = n => { const [o, i] = simpRad(n); return i === 1 ? String(o) : (o === 1 ? '' : o) + 'sqrt(' + i + ')'; };
@@ -542,7 +621,7 @@ Object.assign(AQ, {
   poly, lin, sgn, paren, term, polyEval, synth, polyMul, fromRoots, factorStr,
   C, cadd, csub, cmul, cdiv, cneg, csqrt, ceq, isReal,
   normalize, compile, evalStr, evalReal, tryEval, calculate,
-  eqCheck, simpRad, radStr, money, OK, NO, READ_FAIL, numCheck, setCheck, ptCheck, exprCheck, complexCheck, complexSetCheck,
+  eqCheck, ptSetCheck, sysCheck, readPairs, probToks, probRuns, fnv, reserve, isReserved, simpRad, radStr, money, OK, NO, READ_FAIL, numCheck, setCheck, ptCheck, exprCheck, complexCheck, complexSetCheck,
   parseIntervals, ivCheck, ivStr, noneAllowedIv, choiceCheck, multiCheck, logFormCheck, expFormCheck, logAtomic, logCount,
   escHtml, tidy, pretty, H
 });

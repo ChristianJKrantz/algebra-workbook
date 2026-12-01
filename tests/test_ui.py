@@ -24,7 +24,7 @@ with sync_playwright() as p:
         def raw(where):
             t = pg.inner_text('main')
             chk('~' not in t and not re.search(r'\{[^{}|]*\|[^{}]*\}', t), f'{label}: unrendered markup on {where}: ' + t[:80])
-        for ch in range(1, 5):
+        for ch in range(1, pg.evaluate('AQ.chapters.length') + 1):
             pg.goto(f'{BASE}#/ch/{ch}'); pg.wait_for_selector('.tgrid'); overflow(f'ch{ch}')
             pg.goto(f'{BASE}#/ch/{ch}/cheat'); pg.wait_for_selector('.sheet'); pg.click('text=Quiz me'); pg.click('.sheet li >> nth=0')
         for ch, tid in (topics if label == 'desktop' else topics[::5]):
@@ -82,6 +82,19 @@ with sync_playwright() as p:
         chk(calc_button.count() == 0, 'calculator available in chapter challenge')
         for _ in range(10): pg.click('text=Show the worked answer'); pg.click('.pnext .btn')
         pg.wait_for_selector('.result')
+        # final exam prep: formula sheet quiz, prep map links, and a full practice final
+        pg.goto(f'{BASE}#/final'); pg.wait_for_selector('.formulas'); raw('final'); overflow('final')
+        chk(pg.locator('table.map tbody tr').count() == pg.evaluate('AQ.final.map.length'), 'final prep map is missing rows')
+        chk(pg.locator('table.map a').count() == pg.evaluate('AQ.final.map.length'), 'final prep map rows need section links')
+        pg.click('text=Quiz me'); pg.click('.formulas li >> nth=0')
+        chk(pg.evaluate("document.querySelectorAll('.formulas li.shown').length") == 1, 'formula quiz did not reveal one line')
+        pg.goto(f'{BASE}#/final/practice'); pg.wait_for_selector('.pcard')
+        for _ in range(20): raw('practice final'); pg.click('text=Show the worked answer'); pg.click('.pnext .btn')
+        pg.wait_for_selector('.result'); chk('/ 100' in pg.inner_text('.result .big'), 'practice final has no score')
+        chk(pg.evaluate("JSON.parse(localStorage.getItem('algebra-quest-v1')).finalBest") == 0, 'practice final best not saved')
+        # chapter 5 figures shade the solution region
+        pg.goto(f'{BASE}#/ch/5/c5-ineq'); pg.wait_for_selector('.figplot svg path.shade')
+        chk(pg.locator('.figplot').count() == 3, 'chapter 5 inequality figures missing')
         # theme toggle, review, progress
         if label == 'mobile': pg.click('.menubtn')
         pg.locator('button.theme:visible').first.click(); chk(pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'dark toggle failed')
